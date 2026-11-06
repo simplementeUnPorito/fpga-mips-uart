@@ -1,0 +1,138 @@
+<p align="center"><img src="docs/img/uart-block-diagram.png" width="720" alt="Block diagram of the UART peripheral with FIFOs, control register and flags register"></p>
+<h1 align="center">MIPS Processor with a Memory-Mapped UART on FPGA</h1>
+<p align="center"><b>A 32-bit MIPS core on a Digilent Zybo extended with a custom UART peripheral (FIFOs, programmable baud rate, status flags), driven from MIPS assembly.</b><br>
+<img src="https://img.shields.io/badge/VHDL-RTL-5e35b1"> <img src="https://img.shields.io/badge/Vivado-Zybo%20(xc7z010)-d32f2f"> <img src="https://img.shields.io/badge/MIPS-assembly-1f6feb"> <img src="https://img.shields.io/badge/PSoC-5LP%20bridge-orange"></p>
+<p align="center"><a href="#english">English</a> · <a href="#español">Español</a></p>
+
+## English
+
+### Overview
+This project adds serial communication to a MIPS soft processor running on a Digilent Zybo board (Xilinx `xc7z010clg400-1`). The UART was designed from scratch in VHDL: a parametrizable baud-rate generator, receiver and transmitter finite-state machines, circular FIFOs in both directions, a transmit bridge and a flags register. The processor reaches it through memory-mapped registers at `0xFFFFC000`-`0xFFFFC003`. A MIPS assembly program uses it to echo received characters back in upper case, and a PSoC 5LP acts as a 3.3 V-safe USB-serial bridge to a PC terminal.
+
+### Highlights
+- Custom UART in VHDL, 8N1 framing (1 start bit, 8 data bits, 1 stop bit, no parity), with independent transmit and receive paths.
+- Circular FIFOs (8 registers, 7 usable entries) on TX and RX, with `full`/`empty` flags exposed to software; an eighth received byte is discarded rather than overwriting.
+- Programmable baud rate through a 6-bit divisor plus a fixed 7-bit stage (divide by 128): roughly 6103.52 to 390625 bps from a 50 MHz clock. 9600 bps uses `FinalValue = 40` (about 9527 bps real, about 0.76 % theoretical error).
+- Divisor updates are only accepted while both transmitter and receiver are idle; rising edges of the control bits are converted to one-cycle pulses so software can drive the peripheral with plain load/store instructions.
+- MIPS integration: address decoder (`csUART`), read multiplexer, write process and a Clock Wizard (50 MHz) whose `locked` signal gates a global reset.
+- Dedicated testbenches (divider, receiver, transmitter, FIFO, full UART, echo, MIPS + UART) and a PSoC 5LP USB-serial bridge for the PC link.
+
+### System architecture
+```mermaid
+flowchart LR
+  PC[PC terminal] <-->|USB| PSOC[PSoC 5LP bridge<br/>2 UART components]
+  PSOC <-->|3.3 V, open-drain TX + pull-up| PINS[rx1 / tx1 pins]
+  subgraph FPGA[Zybo FPGA]
+    PINS <--> UART[UART peripheral<br/>FIFO TX / FIFO RX / baud divider / flags]
+    CPU[MIPS core<br/>ROM + RAM + ALU] <-->|memory-mapped<br/>0xFFFFC000-3| UART
+    CPU --> LED[LEDs 0xFFFF8000]
+    SW[Switches / buttons 0xFFFFD000] --> CPU
+    CLK[Clock Wizard 50 MHz] --> CPU
+    CLK --> UART
+  end
+```
+
+### Hardware
+| Component | Role |
+|---|---|
+| Digilent Zybo (Zynq-7010, `xc7z010clg400-1`) | FPGA target; 125 MHz system clock input (8 ns constraint) |
+| Clock Wizard IP (`clk_wiz_0`) | Generates the 50 MHz system clock and the `locked` signal used in the global reset |
+| PSoC 5LP | USB-serial bridge between PC and FPGA (TX configured open-drain, drives low, with pull-up to 3.3 V) |
+| Board LEDs, switches, buttons | MIPS parallel output (4 LEDs) and parallel input (4 switches + 4 buttons) |
+
+UART register map (as used by `software/uart_echo_uppercase.asm`):
+
+| Address | Access | Content |
+|---|---|---|
+| `0xFFFFC000` | write | control: bit 0 = TX write enable, bit 1 = RX read enable, bits 7:2 = baud `FinalValue` |
+| `0xFFFFC001` | read | received byte |
+| `0xFFFFC002` | write | byte to transmit |
+| `0xFFFFC003` | read | flags (bit 0 = RX empty, bit 3 = TX full, plus FIFO status) |
+
+### Repository layout
+```
+mips-uart/
+  rtl/mips/         MIPS datapath, control, memories, I/O decoder (md_io.vhd, decodificador.vhd, mips.vhd modified for the UART)
+  rtl/uart/         UART: frecDivisor, Reciever, Transmitter, FIFO, Transmitter_FIFO (bridge), Reciever_FIFO, UART, utilities
+  rtl/ip/           clk_wiz_0.xci (Clock Wizard configuration)
+  sim/              tb_mips_uart.vhd testbench
+  constraints/      ZYBO_Master.xdc (Zybo pin and clock constraints)
+  software/         uart_echo_uppercase.asm (MARS source) and programa.txt (machine code loaded into the ROM at synthesis)
+uart-core/          standalone UART: RTL, testbenches, demo circuits (echo, LED), constraints
+tools/psoc-usb-serial-bridge/   PSoC Creator project for the USB-serial bridge (main.c, TopDesign, project files)
+docs/img/           block diagram, receiver and transmitter flow diagrams, bridge diagram
+```
+
+### Getting started
+1. In Vivado, create a project for the Zybo board (`xc7z010clg400-1`).
+2. Add all `.vhd` files in `mips-uart/rtl/mips` and `mips-uart/rtl/uart` as design sources, `mips-uart/rtl/ip/clk_wiz_0.xci` as IP, `mips-uart/constraints/ZYBO_Master.xdc` as constraints and `mips-uart/sim/tb_mips_uart.vhd` as simulation source. Top module: `mips`.
+3. Keep `mips-uart/software/programa.txt` in the same folder as the sources (the ROM is initialized from it at synthesis; the file name is defined in `general.vhd`). Re-synthesize after changing the program.
+4. To change the software, edit `uart_echo_uppercase.asm` in MARS (MIPS simulator), export the hexadecimal text and replace `programa.txt` (one instruction per line, no trailing blank line).
+5. For the standalone UART, use `uart-core/` the same way (for example `UART`, `UART_echo` or `UART_led` as top level).
+6. For the PC link, open `tools/psoc-usb-serial-bridge/PruebaUART.cydsn/PruebaUART.cyprj` in PSoC Creator 4.x, program the PSoC 5LP and use a serial terminal (e.g. PuTTY) on its USB-serial port.
+
+### Results
+<p align="center"><img src="docs/img/uart-receiver-fsm.png" width="420" alt="Receiver flow diagram"> <img src="docs/img/uart-transmitter-fsm.png" width="420" alt="Transmitter flow diagram"></p>
+<p align="center"><i>Receiver and transmitter state machines. The receiver waits for a falling edge, samples at mid-bit and shifts in 8 bits; the transmitter emits a start bit, 8 data bits LSB first and a stop bit.</i></p>
+<p align="center"><img src="docs/img/usb-serial-bridge.png" width="520" alt="PC to PSoC to Zybo UART link"></p>
+<p align="center"><i>USB-serial bridge: PC terminal, PSoC 5LP with two UART components, Zybo UART with a 3.3 V pull-up.</i></p>
+
+The demo program configures 9600 bps, waits for a received byte, shows it on the LEDs, converts lowercase letters to uppercase (subtracting 32), waits until the TX FIFO is not full and sends the byte back; on a carriage return it also sends a line feed. The PSoC LED toggles on every transfer forwarded in either direction.
+
+### Team & credits
+- UART design and implementation, MIPS integration, assembly software and PSoC bridge: Elías David Álvarez Martínez, Electronics Engineering, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
+- Base MIPS core (datapath, control unit, memory and I/O modules, `ZYBO_Master.xdc`) was supplied by the university staff; file headers credit Vicente González. The UART, the decoder extension, the `md_io.vhd` / `mips.vhd` integration changes, the assembly program and the PSoC project are the author's work.
+- Reference video series used for the UART structure: Anas Salah Eddin, "UART Construction" (YouTube).
+
+### License
+MIT, see [LICENSE](LICENSE). Diagrams and figures are shared for reference.
+
+---
+
+## Español
+
+### Descripción general
+Este proyecto agrega comunicación serie a un procesador MIPS descrito en VHDL que corre en una placa Digilent Zybo (Xilinx `xc7z010clg400-1`). El UART fue diseñado desde cero: generador de baudios parametrizable, máquinas de estados del receptor y del transmisor, FIFOs circulares en ambos sentidos, un bridge de transmisión y un registro de banderas. El procesador accede a él mediante registros mapeados en memoria en `0xFFFFC000`-`0xFFFFC003`. Un programa en ensamblador MIPS lo usa para devolver en mayúsculas los caracteres recibidos, y un PSoC 5LP funciona como puente USB-serie, seguro a 3,3 V, hacia una terminal en la PC.
+
+### Puntos destacados
+- UART propio en VHDL, trama 8N1 (1 bit de inicio, 8 de datos, 1 de parada, sin paridad), con transmisión y recepción independientes.
+- FIFOs circulares (8 registros, 7 útiles) en TX y RX, con banderas `full`/`empty` accesibles desde software; un octavo dato recibido se descarta en lugar de sobrescribir.
+- Baudios programables con un divisor de 6 bits más una etapa fija de 7 bits (división por 128): aproximadamente 6103,52 a 390625 bps con reloj de 50 MHz. Para 9600 bps se usa `FinalValue = 40` (unos 9527 bps reales, error teórico cercano a 0,76 %).
+- El divisor solo se actualiza con transmisor y receptor inactivos; los flancos de subida de los bits de control se convierten en pulsos de un ciclo para manejar el periférico con instrucciones load/store comunes.
+- Integración con el MIPS: decodificador de direcciones (`csUART`), multiplexor de lectura, proceso de escritura y Clock Wizard (50 MHz) cuya señal `locked` controla un reset global.
+- Testbenches dedicados (divisor, receptor, transmisor, FIFO, UART completo, eco, MIPS + UART) y un puente USB-serie con PSoC 5LP para el enlace con la PC.
+
+### Arquitectura del sistema
+Ver el diagrama Mermaid en la sección en inglés: PC, USB, PSoC 5LP, UART del FPGA (FIFO TX/RX, divisor, banderas), núcleo MIPS con acceso mapeado en memoria, LEDs, llaves/pulsadores y Clock Wizard de 50 MHz.
+
+### Hardware
+| Componente | Función |
+|---|---|
+| Digilent Zybo (Zynq-7010) | FPGA de destino; entrada de reloj de 125 MHz (restricción de 8 ns) |
+| IP Clock Wizard (`clk_wiz_0`) | Genera el reloj de 50 MHz y la señal `locked` del reset global |
+| PSoC 5LP | Puente USB-serie entre PC y FPGA (TX en modo open-drain con pull-up a 3,3 V) |
+| LEDs, llaves y pulsadores | Salida paralela (4 LEDs) y entrada paralela (4 llaves + 4 pulsadores) del MIPS |
+
+Mapa de registros del UART: `0xFFFFC000` control (bit 0 habilita escritura TX, bit 1 habilita lectura RX, bits 7:2 = `FinalValue`), `0xFFFFC001` byte recibido, `0xFFFFC002` byte a transmitir, `0xFFFFC003` banderas (bit 0 = RX vacío, bit 3 = TX lleno).
+
+### Estructura del repositorio
+Ver el árbol en la sección en inglés: `mips-uart/` (RTL del MIPS y del UART, simulación, restricciones, software), `uart-core/` (UART independiente con testbenches), `tools/psoc-usb-serial-bridge/` (proyecto PSoC Creator) y `docs/img/` (diagramas).
+
+### Primeros pasos
+1. Crear un proyecto en Vivado para la Zybo (`xc7z010clg400-1`).
+2. Agregar los `.vhd` de `mips-uart/rtl/mips` y `mips-uart/rtl/uart` como fuentes de diseño, `clk_wiz_0.xci` como IP, `ZYBO_Master.xdc` como restricciones y `tb_mips_uart.vhd` como fuente de simulación. Módulo superior: `mips`.
+3. Mantener `programa.txt` junto a las fuentes: la ROM se inicializa con él en la síntesis (el nombre se define en `general.vhd`). Resintetizar tras cambiar el programa.
+4. Para modificar el software, editar el `.asm` en MARS, exportar el texto hexadecimal y reemplazar `programa.txt` (una instrucción por línea, sin línea en blanco final).
+5. Para el UART independiente usar `uart-core/` de la misma manera.
+6. Para el enlace con la PC, abrir `PruebaUART.cyprj` en PSoC Creator 4.x, programar el PSoC 5LP y usar una terminal serie (p. ej. PuTTY).
+
+### Resultados
+Diagramas de flujo del receptor (espera flanco de bajada, muestrea a mitad de bit y desplaza 8 bits) y del transmisor (bit de inicio, 8 bits de datos LSB primero, bit de parada), y esquema del puente PC - PSoC - Zybo (imágenes arriba). El programa de demostración configura 9600 bps, espera un byte, lo muestra en los LEDs, convierte minúsculas a mayúsculas y lo retransmite; ante un retorno de carro envía además un salto de línea.
+
+### Equipo y créditos
+- Diseño e implementación del UART, integración con el MIPS, software y puente PSoC: Elías David Álvarez Martínez, Ingeniería Electrónica, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
+- El núcleo MIPS base (camino de datos, unidad de control, memorias, módulos de E/S, `ZYBO_Master.xdc`) fue provisto por la universidad; los encabezados acreditan a Vicente González.
+- Serie de videos de referencia para la estructura del UART: Anas Salah Eddin, "UART Construction" (YouTube).
+
+### Licencia
+MIT, ver [LICENSE](LICENSE). Los diagramas y figuras se comparten como referencia.
