@@ -1,13 +1,15 @@
-<p align="center"><img src="docs/img/uart-block-diagram.png" width="720" alt="Block diagram of the UART peripheral with FIFOs, control register and flags register"></p>
-<h1 align="center">MIPS Processor with a Memory-Mapped UART on FPGA</h1>
-<p align="center"><b>A 32-bit MIPS core on a Digilent Zybo extended with a custom UART peripheral (FIFOs, programmable baud rate, status flags), driven from MIPS assembly.</b><br>
-<img src="https://img.shields.io/badge/VHDL-RTL-5e35b1"> <img src="https://img.shields.io/badge/Vivado-Zybo%20(xc7z010)-d32f2f"> <img src="https://img.shields.io/badge/MIPS-assembly-1f6feb"> <img src="https://img.shields.io/badge/PSoC-5LP%20bridge-orange"></p>
+<p align="center"><img src="docs/img/banner.svg" width="100%" alt="MIPS Processor with UART on FPGA"></p>
+
+<p align="center"><img src="https://img.shields.io/badge/VHDL-RTL-5e35b1"> <img src="https://img.shields.io/badge/Vivado-Zybo%20(xc7z010)-d32f2f"> <img src="https://img.shields.io/badge/MIPS-assembly-1f6feb"> <img src="https://img.shields.io/badge/PSoC-5LP%20bridge-orange"></p>
 <p align="center"><a href="#english">English</a> · <a href="#español">Español</a></p>
 
 ## English
 
 ### Overview
 This project adds serial communication to a MIPS soft processor running on a Digilent Zybo board (Xilinx `xc7z010clg400-1`). The UART was designed from scratch in VHDL: a parametrizable baud-rate generator, receiver and transmitter finite-state machines, circular FIFOs in both directions, a transmit bridge and a flags register. The processor reaches it through memory-mapped registers at `0xFFFFC000`-`0xFFFFC003`. A MIPS assembly program uses it to echo received characters back in upper case, and a PSoC 5LP acts as a 3.3 V-safe USB-serial bridge to a PC terminal.
+
+
+<p align="center"><img src="docs/img/uart-block-diagram.png" width="760" alt="Block diagram of the UART peripheral with FIFOs, control register and flags register"><br><sub>Block diagram of the UART peripheral with FIFOs, control register and flags register</sub></p>
 
 ### Highlights
 - Custom UART in VHDL, 8N1 framing (1 start bit, 8 data bits, 1 stop bit, no parity), with independent transmit and receive paths.
