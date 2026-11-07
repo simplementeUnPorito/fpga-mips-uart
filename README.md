@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/banner.svg" width="100%" alt="MIPS Processor with UART on FPGA"></p>
 
-<p align="center"><img src="https://img.shields.io/badge/VHDL-RTL-5e35b1"> <img src="https://img.shields.io/badge/Vivado-Zybo%20(xc7z010)-d32f2f"> <img src="https://img.shields.io/badge/MIPS-assembly-1f6feb"> <img src="https://img.shields.io/badge/PSoC-5LP%20bridge-orange"></p>
+<p align="center"><img src="https://img.shields.io/badge/Year-2025-555"> <img src="https://img.shields.io/badge/VHDL-RTL-5e35b1"> <img src="https://img.shields.io/badge/Vivado-Zybo%20(xc7z010)-d32f2f"> <img src="https://img.shields.io/badge/MIPS-assembly-1f6feb"> <img src="https://img.shields.io/badge/PSoC-5LP%20bridge-orange"></p>
 <p align="center"><a href="#english">English</a> · <a href="#español">Español</a></p>
 
 ## English
