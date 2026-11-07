@@ -81,6 +81,11 @@ docs/img/           block diagram, receiver and transmitter flow diagrams, bridg
 
 The demo program configures 9600 bps, waits for a received byte, shows it on the LEDs, converts lowercase letters to uppercase (subtracting 32), waits until the TX FIFO is not full and sends the byte back; on a carriage return it also sends a line feed. The PSoC LED toggles on every transfer forwarded in either direction.
 
+### Hardware photos
+<table><tr>
+<td align="center" width="33%"><img src="docs/img/photos/01-fpga-board-wired.jpg" width="280" alt="FPGA board"><br><sub>FPGA board</sub></td><td align="center" width="33%"><img src="docs/img/photos/03-scope-digital-pulses.jpg" width="280" alt="UART frames on the oscilloscope"><br><sub>UART frames on the oscilloscope</sub></td><td align="center" width="33%"><img src="docs/img/photos/05-board-led-glow.jpg" width="280" alt="Board running"><br><sub>Board running</sub></td>
+</tr></table>
+
 ### Team & credits
 - UART design and implementation, MIPS integration, assembly software and PSoC bridge: Elías David Álvarez Martínez, Electronics Engineering, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
 - Base MIPS core (datapath, control unit, memory and I/O modules, `ZYBO_Master.xdc`) was supplied by the university staff; file headers credit Vicente González. The UART, the decoder extension, the `md_io.vhd` / `mips.vhd` integration changes, the assembly program and the PSoC project are the author's work.
