@@ -80,6 +80,8 @@ docs/img/           block diagram, receiver and transmitter flow diagrams, bridg
 <tr><td align="center" width="50%"><a href="docs/img/uart-baud-divisor.png"><img src="docs/img/uart-baud-divisor.png" width="440" alt="Baud-rate divisor: Final_Value per baud rate and error"></a><br><sub>Baud-rate divisor: Final_Value per baud rate and error</sub></td><td align="center" width="50%"><a href="docs/img/uart-tx-fifo-bridge.png"><img src="docs/img/uart-tx-fifo-bridge.png" width="260" alt="Transmitter–FIFO bridge logic"></a><br><sub>Transmitter–FIFO bridge logic</sub></td></tr>
 </table>
 <p align="center"><i>Receiver and transmitter state machines. The receiver waits for a falling edge, samples at mid-bit and shifts in 8 bits; the transmitter emits a start bit, 8 data bits LSB first and a stop bit.</i></p>
+<p align="center"><img src="docs/img/mips-uart-integration-simulation.png" width="760" alt="End-to-end MIPS and UART integration simulation"></p>
+<p align="center"><i>End-to-end MIPS/UART simulation showing the receive path, FIFO contents, baud divisor, receiver/transmitter states, and the echoed <code>0x55</code> byte.</i></p>
 <p align="center"><img src="docs/img/usb-serial-bridge.png" width="520" alt="PC to PSoC to Zybo UART link"></p>
 <p align="center"><i>USB-serial bridge: PC terminal, PSoC 5LP with two UART components, Zybo UART with a 3.3 V pull-up.</i></p>
 
