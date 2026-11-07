@@ -74,7 +74,11 @@ docs/img/           block diagram, receiver and transmitter flow diagrams, bridg
 6. For the PC link, open `tools/psoc-usb-serial-bridge/PruebaUART.cydsn/PruebaUART.cyprj` in PSoC Creator 4.x, program the PSoC 5LP and use a serial terminal (e.g. PuTTY) on its USB-serial port.
 
 ### Results
-<p align="center"><img src="docs/img/uart-receiver-fsm.png" width="420" alt="Receiver flow diagram"> <img src="docs/img/uart-transmitter-fsm.png" width="420" alt="Transmitter flow diagram"></p>
+<table>
+<tr><td align="center" width="50%"><a href="docs/img/uart-rx-state-machine.png"><img src="docs/img/uart-rx-state-machine.png" width="440" alt="Receiver state machine: wait, start, data, stop"></a><br><sub>Receiver state machine: wait, start, data, stop</sub></td><td align="center" width="50%"><a href="docs/img/uart-tx-state-machine.png"><img src="docs/img/uart-tx-state-machine.png" width="440" alt="Transmitter state machine"></a><br><sub>Transmitter state machine</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/uart-block-diagram-final.png"><img src="docs/img/uart-block-diagram-final.png" width="440" alt="Final UART block diagram with control register and edge detectors"></a><br><sub>Final UART block diagram with control register and edge detectors</sub></td><td align="center" width="50%"><a href="docs/img/uart-frame-timing.png"><img src="docs/img/uart-frame-timing.png" width="440" alt="8-bit UART frame: start, data and stop bits"></a><br><sub>8-bit UART frame: start, data and stop bits</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/uart-baud-divisor.png"><img src="docs/img/uart-baud-divisor.png" width="440" alt="Baud-rate divisor: Final_Value per baud rate and error"></a><br><sub>Baud-rate divisor: Final_Value per baud rate and error</sub></td><td align="center" width="50%"><a href="docs/img/uart-tx-fifo-bridge.png"><img src="docs/img/uart-tx-fifo-bridge.png" width="260" alt="Transmitter–FIFO bridge logic"></a><br><sub>Transmitter–FIFO bridge logic</sub></td></tr>
+</table>
 <p align="center"><i>Receiver and transmitter state machines. The receiver waits for a falling edge, samples at mid-bit and shifts in 8 bits; the transmitter emits a start bit, 8 data bits LSB first and a stop bit.</i></p>
 <p align="center"><img src="docs/img/usb-serial-bridge.png" width="520" alt="PC to PSoC to Zybo UART link"></p>
 <p align="center"><i>USB-serial bridge: PC terminal, PSoC 5LP with two UART components, Zybo UART with a 3.3 V pull-up.</i></p>
@@ -83,12 +87,12 @@ The demo program configures 9600 bps, waits for a received byte, shows it on the
 
 ### Hardware photos
 <table><tr>
-<td align="center" width="33%"><img src="docs/img/photos/01-fpga-board-wired.jpg" width="280" alt="FPGA board"><br><sub>FPGA board</sub></td><td align="center" width="33%"><img src="docs/img/photos/03-scope-digital-pulses.jpg" width="280" alt="UART frames on the oscilloscope"><br><sub>UART frames on the oscilloscope</sub></td><td align="center" width="33%"><img src="docs/img/photos/05-board-led-glow.jpg" width="280" alt="Board running"><br><sub>Board running</sub></td>
+<td align="center" width="33%"><img src="docs/img/photos/01-fpga-board-wired.jpg" width="280" alt="FPGA board"><br><sub>FPGA board</sub></td><td align="center" width="33%"><img src="docs/img/photos/03-scope-digital-pulses.jpg" width="280" alt="UART frames on the oscilloscope"><br><sub>UART frames on the oscilloscope</sub></td>
 </tr></table>
 
 ### Team & credits
 - UART design and implementation, MIPS integration, assembly software and PSoC bridge: Elías David Álvarez Martínez, Electronics Engineering, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
-- Base MIPS core (datapath, control unit, memory and I/O modules, `ZYBO_Master.xdc`) was supplied by the university staff; file headers credit Vicente González. The UART, the decoder extension, the `md_io.vhd` / `mips.vhd` integration changes, the assembly program and the PSoC project are the author's work.
+- Base MIPS core (datapath, control unit, memory and I/O modules, `ZYBO_Master.xdc`) was provided by Eng. Vicente González, PhD (as credited in the file headers), who supervised the work. The UART, the decoder extension, the `md_io.vhd` / `mips.vhd` integration changes, the assembly program and the PSoC project are the author's work.
 - Reference video series used for the UART structure: Anas Salah Eddin, "UART Construction" (YouTube).
 
 ### License
@@ -138,7 +142,7 @@ Diagramas de flujo del receptor (espera flanco de bajada, muestrea a mitad de bi
 
 ### Equipo y créditos
 - Diseño e implementación del UART, integración con el MIPS, software y puente PSoC: Elías David Álvarez Martínez, Ingeniería Electrónica, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
-- El núcleo MIPS base (camino de datos, unidad de control, memorias, módulos de E/S, `ZYBO_Master.xdc`) fue provisto por la universidad; los encabezados acreditan a Vicente González.
+- El núcleo MIPS base (camino de datos, unidad de control, memorias, módulos de E/S, `ZYBO_Master.xdc`) fue provisto por el Ing. Vicente González, PhD (según los encabezados de los archivos), quien supervisó el trabajo.
 - Serie de videos de referencia para la estructura del UART: Anas Salah Eddin, "UART Construction" (YouTube).
 
 ### Licencia
