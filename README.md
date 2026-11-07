@@ -6,7 +6,7 @@
 ## English
 
 ### Overview
-This project adds serial communication to a MIPS soft processor running on a Digilent Zybo board (Xilinx `xc7z010clg400-1`). The UART was designed from scratch in VHDL: a parametrizable baud-rate generator, receiver and transmitter finite-state machines, circular FIFOs in both directions, a transmit bridge and a flags register. The processor reaches it through memory-mapped registers at `0xFFFFC000`-`0xFFFFC003`. A MIPS assembly program uses it to echo received characters back in upper case, and a PSoC 5LP acts as a 3.3 V-safe USB-serial bridge to a PC terminal.
+This project integrates serial communication into a MIPS soft processor running on a Digilent Zybo board (Xilinx `xc7z010clg400-1`). The UART was designed from scratch in VHDL with a parametrizable baud-rate generator, receiver and transmitter finite-state machines, circular FIFOs in both directions, a transmit bridge and a flags register. The processor accesses it through memory-mapped registers at `0xFFFFC000`-`0xFFFFC003`. A MIPS assembly program echoes received characters in upper case. A PSoC 5LP provides a 3.3 V-safe USB-serial bridge to a PC terminal.
 
 
 <p align="center"><img src="docs/img/uart-block-diagram.png" width="760" alt="Block diagram of the UART peripheral with FIFOs, control register and flags register"><br><sub>Block diagram of the UART peripheral with FIFOs, control register and flags register</sub></p>
@@ -99,7 +99,7 @@ MIT, see [LICENSE](LICENSE). Diagrams and figures are shared for reference.
 ## Español
 
 ### Descripción general
-Este proyecto agrega comunicación serie a un procesador MIPS descrito en VHDL que corre en una placa Digilent Zybo (Xilinx `xc7z010clg400-1`). El UART fue diseñado desde cero: generador de baudios parametrizable, máquinas de estados del receptor y del transmisor, FIFOs circulares en ambos sentidos, un bridge de transmisión y un registro de banderas. El procesador accede a él mediante registros mapeados en memoria en `0xFFFFC000`-`0xFFFFC003`. Un programa en ensamblador MIPS lo usa para devolver en mayúsculas los caracteres recibidos, y un PSoC 5LP funciona como puente USB-serie, seguro a 3,3 V, hacia una terminal en la PC.
+Este proyecto integra comunicación serie en un procesador MIPS descrito en VHDL que corre en una placa Digilent Zybo (Xilinx `xc7z010clg400-1`). El UART fue diseñado desde cero con un generador de baudios parametrizable, máquinas de estados del receptor y del transmisor, FIFOs circulares en ambos sentidos, un bridge de transmisión y un registro de banderas. El procesador accede a él mediante registros mapeados en memoria en `0xFFFFC000`-`0xFFFFC003`. Un programa en ensamblador MIPS devuelve en mayúsculas los caracteres recibidos. Un PSoC 5LP proporciona un puente USB-serie seguro a 3,3 V hacia una terminal en la PC.
 
 ### Puntos destacados
 - UART propio en VHDL, trama 8N1 (1 bit de inicio, 8 de datos, 1 de parada, sin paridad), con transmisión y recepción independientes.
