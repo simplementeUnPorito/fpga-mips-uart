@@ -192,7 +192,7 @@ El programa de demostración configura 9600 bps, espera un byte recibido, lo mue
 
 ### Equipo y créditos
 - Diseño e implementación del UART, integración con el MIPS, software ensamblador y puente PSoC: Elías David Álvarez Martínez, Ingeniería Electrónica, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
-- El núcleo MIPS base (camino de datos, unidad de control, memoria y módulos de E/S, `ZYBO_Master.xdc`) fue provisto por Eng. Vicente González, PhD (según los créditos de los encabezados de los archivos), quien supervisó el trabajo. El UART, la extensión del decodificador, los cambios de integración en `md_io.vhd` / `mips.vhd`, el programa ensamblador y el proyecto PSoC son trabajo del autor.
+- El núcleo MIPS base (camino de datos, unidad de control, memoria y módulos de E/S, `ZYBO_Master.xdc`) fue provisto por el Ing. Vicente González, PhD (según los créditos de los encabezados de los archivos), quien supervisó el trabajo. El UART, la extensión del decodificador, los cambios de integración en `md_io.vhd` / `mips.vhd`, el programa ensamblador y el proyecto PSoC son trabajo del autor.
 - Serie de videos de referencia para la estructura del UART: Anas Salah Eddin, "UART Construction" (YouTube).
 
 ### Licencia
