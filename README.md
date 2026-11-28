@@ -6,7 +6,7 @@
 ## English
 
 ### Overview
-This project adds a custom memory-mapped UART to a course-provided MIPS processor running on a Digilent Zybo board (Xilinx `xc7z010clg400-1`). The UART was designed from scratch in VHDL with a parametrizable baud-rate generator, receiver and transmitter finite-state machines, circular FIFOs in both directions, a transmit bridge and a flags register. The processor accesses it through memory-mapped registers at `0xFFFFC000`-`0xFFFFC003`. A MIPS assembly program echoes received characters in upper case. A PSoC 5LP provides a 3.3 V-safe USB-serial bridge to a PC terminal.
+This project integrates a custom memory-mapped UART peripheral with a MIPS processor on a Digilent Zybo board (Xilinx `xc7z010clg400-1`). The UART was designed from scratch in VHDL with a parametrizable baud-rate generator, receiver and transmitter finite-state machines, circular FIFOs in both directions, a transmit bridge and a flags register. The processor accesses it through memory-mapped registers at `0xFFFFC000`-`0xFFFFC003`. A MIPS assembly program echoes received characters in upper case. A PSoC 5LP provides a 3.3 V-safe USB-serial bridge to a PC terminal.
 
 
 <p align="center"><img src="docs/img/uart-block-diagram.png" width="760" alt="Block diagram of the UART peripheral with FIFOs, control register and flags register"><br><sub>Block diagram of the UART peripheral with FIFOs, control register and flags register</sub></p>
@@ -94,8 +94,7 @@ The demo program configures 9600 bps, waits for a received byte, shows it on the
 
 ### Team & credits
 - UART design and implementation, MIPS integration, assembly software and PSoC bridge: Elías David Álvarez Martínez, Electronics Engineering, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
-- In an earlier course project, Elías Álvarez implemented a separate MIPS processor in VHDL. The files in this repository document the later UART integration project.
-- Base MIPS core (datapath, control unit, memory and I/O modules, `ZYBO_Master.xdc`) was provided by Eng. Vicente González, PhD (as credited in the file headers), who supervised the work. The UART, the decoder extension, the `md_io.vhd` / `mips.vhd` integration changes, the assembly program and the PSoC project are the author's work.
+- Base MIPS core (datapath, control unit, memory and I/O modules, `ZYBO_Master.xdc`) provided by Eng. Vicente González, PhD (as credited in the file headers), who supervised the work. The UART peripheral, decoder extension, `md_io.vhd` / `mips.vhd` integration changes, assembly program and PSoC bridge are the author's work.
 - Reference video series used for the UART structure: Anas Salah Eddin, "UART Construction" (YouTube).
 
 ### License
@@ -106,7 +105,7 @@ MIT, see [LICENSE](LICENSE). Diagrams and figures are shared for reference.
 ## Español
 
 ### Descripción general
-Este proyecto integra comunicación serie en un procesador MIPS descrito en VHDL que corre en una placa Digilent Zybo (Xilinx `xc7z010clg400-1`). El UART fue diseñado desde cero con un generador de baudios parametrizable, máquinas de estados del receptor y del transmisor, FIFOs circulares en ambos sentidos, un bridge de transmisión y un registro de banderas. El procesador accede a él mediante registros mapeados en memoria en `0xFFFFC000`-`0xFFFFC003`. Un programa en ensamblador MIPS devuelve en mayúsculas los caracteres recibidos. Un PSoC 5LP proporciona un puente USB-serie seguro a 3,3 V hacia una terminal en la PC.
+Este proyecto integra un periférico UART mapeado en memoria con un procesador MIPS en una placa Digilent Zybo (Xilinx `xc7z010clg400-1`). El UART fue diseñado desde cero en VHDL con un generador de baudios parametrizable, máquinas de estados del receptor y del transmisor, FIFOs circulares en ambos sentidos, un bridge de transmisión y un registro de banderas. El procesador accede a él mediante registros mapeados en memoria en `0xFFFFC000`-`0xFFFFC003`. Un programa en ensamblador MIPS devuelve en mayúsculas los caracteres recibidos. Un PSoC 5LP proporciona un puente USB-serie seguro a 3,3 V hacia una terminal en la PC.
 
 <p align="center"><img src="docs/img/uart-block-diagram.png" width="760" alt="Diagrama de bloques del periférico UART con FIFOs, registro de control y registro de banderas"><br><sub>Diagrama de bloques del periférico UART con FIFOs, registro de control y registro de banderas</sub></p>
 
@@ -193,8 +192,7 @@ El programa de demostración configura 9600 bps, espera un byte recibido, lo mue
 
 ### Equipo y créditos
 - Diseño e implementación del UART, integración con el MIPS, software ensamblador y puente PSoC: Elías David Álvarez Martínez, Ingeniería Electrónica, Universidad Católica "Nuestra Señora de la Asunción" (Paraguay), 2025.
-- En un trabajo anterior de la materia, Elías Álvarez implementó otro procesador MIPS en VHDL. Los archivos de este repositorio documentan la integración posterior del UART.
-- El núcleo MIPS base (camino de datos, unidad de control, memoria y módulos de E/S, `ZYBO_Master.xdc`) fue provisto por el Ing. Vicente González, PhD (según los créditos de los encabezados de los archivos), quien supervisó el trabajo. El UART, la extensión del decodificador, los cambios de integración en `md_io.vhd` / `mips.vhd`, el programa ensamblador y el proyecto PSoC son trabajo del autor.
+- Núcleo MIPS base (camino de datos, unidad de control, memorias y módulos de E/S, `ZYBO_Master.xdc`) provisto por el Ing. Vicente González, PhD (según créditos en los encabezados de los archivos), quien supervisó el trabajo. El periférico UART, la extensión del decodificador, los cambios de integración en `md_io.vhd` / `mips.vhd`, el programa ensamblador y el puente PSoC son trabajo del autor.
 - Serie de videos de referencia para la estructura del UART: Anas Salah Eddin, "UART Construction" (YouTube).
 
 ### Licencia
